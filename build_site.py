@@ -1,4 +1,4 @@
-"""build_site.py — รันใน GitHub Actions: เรียก SET API -> สะสมประวัติใน data/set_ca.csv -> สร้างเว็บใน site/"""
+
 from __future__ import annotations
 
 import csv
@@ -45,18 +45,18 @@ def read_ssf() -> list[str]:
 
 def main() -> int:
     raw = os.getenv("SET_API_KEY", "")
-    key = raw.strip().strip("\"'").strip()  # กันช่องว่าง/ขึ้นบรรทัดใหม่/เครื่องหมายคำพูดที่ติดมาตอนคัดลอก
+    key = raw.strip().strip("\"'").strip() 
     if not key:
         print("::error title=ไม่พบ SET_API_KEY::ตั้งที่ Settings > Secrets and variables > Actions")
         return 2
     print(f"key length={len(raw)} (หลังตัดช่องว่าง/เครื่องหมายคำพูด={len(key)}) — ไม่พิมพ์ค่า key")
     try:
         payload = fetch(key)
-    except RuntimeError as exc:  # แสดงเป็น Annotation บนหน้าสรุปการรัน อ่านได้ง่าย
+    except RuntimeError as exc:  
         print("::error title=เรียก SET API ไม่สำเร็จ::" + str(exc).replace("\n", " ")[:400])
         return 1
     hist = read_history()
-    for r in to_rows(payload):  # ข้อมูลล่าสุดจาก SET ทับของเดิม ส่วนที่ SET เลิกแสดงยังคงเก็บไว้
+    for r in to_rows(payload):  
         hist[(r[0], r[1], r[2])] = [s(x) for x in r]
     rows = sorted(hist.values(), key=lambda r: (d(r[2]), r[1], d(r[0])))
 
