@@ -44,11 +44,17 @@ def read_ssf() -> list[str]:
 
 
 def main() -> int:
-    key = os.getenv("SET_API_KEY", "")
+    raw = os.getenv("SET_API_KEY", "")
+    key = raw.strip().strip("\"'").strip()  # กันช่องว่าง/ขึ้นบรรทัดใหม่/เครื่องหมายคำพูดที่ติดมาตอนคัดลอก
     if not key:
-        print("ไม่พบ SET_API_KEY (ตั้งที่ Settings > Secrets and variables > Actions)", file=sys.stderr)
+        print("::error title=ไม่พบ SET_API_KEY::ตั้งที่ Settings > Secrets and variables > Actions")
         return 2
-    payload = fetch(key)
+    print(f"key length={len(raw)} (หลังตัดช่องว่าง/เครื่องหมายคำพูด={len(key)}) — ไม่พิมพ์ค่า key")
+    try:
+        payload = fetch(key)
+    except RuntimeError as exc:  # แสดงเป็น Annotation บนหน้าสรุปการรัน อ่านได้ง่าย
+        print("::error title=เรียก SET API ไม่สำเร็จ::" + str(exc).replace("\n", " ")[:400])
+        return 1
     hist = read_history()
     for r in to_rows(payload):  # ข้อมูลล่าสุดจาก SET ทับของเดิม ส่วนที่ SET เลิกแสดงยังคงเก็บไว้
         hist[(r[0], r[1], r[2])] = [s(x) for x in r]
